@@ -1,0 +1,49 @@
+# =============================================================================
+# Ejemplo de valores para la infraestructura de ordenes
+# =============================================================================
+# Copie este archivo por entorno y ajuste unicamente los valores, por ejemplo:
+#
+#   cp terraform.tfvars.example environments/dev/terraform.tfvars
+#   terraform plan -var-file=environments/dev/terraform.tfvars
+#
+# La region la fija el scaffold en providers.tf (us-east-1). Si mas adelante se
+# parametriza, la variable de region se declara en variables.tf y su valor de
+# ejemplo se documenta en este archivo; no se escriben regiones dentro de los
+# recursos para evitar configuraciones divergentes.
+#
+# Este archivo NO contiene secretos. Las credenciales se resuelven con la
+# cadena estandar del proveedor AWS (variables de entorno, perfil compartido,
+# SSO o rol de instancia). Nunca versione access keys en tfvars.
+
+# Identidad del proyecto y del entorno. El entorno debe ser un identificador
+# corto en minusculas porque se usa en nombres de recursos y en etiquetas.
+project_name = "orders-crud"
+environment  = "dev"
+
+# Tabla de ordenes. El modo bajo demanda evita capacidad aprovisionada
+# innecesaria y es el unico valor admitido por el modulo.
+table_name   = "orders"
+billing_mode = "PAY_PER_REQUEST"
+
+# Indice secundario global para consultar ordenes por cliente y rango de
+# fechas sin ejecutar operaciones Scan. La aplicacion referencia este nombre.
+gsi_name = "customerId-createdAt-index"
+
+# Endurecimiento por entorno. En desarrollo pueden mantenerse desactivados
+# para recrear la tabla con rapidez; en ambientes compartidos conviene
+# activarlos y combinarlos con una estrategia de copias de seguridad.
+enable_point_in_time_recovery = false
+deletion_protection_enabled   = false
+
+# Rol IAM al que se adjunta la politica de minimo privilegio del modulo.
+# Use null cuando la asociacion se administre fuera de esta configuracion.
+execution_role_name = null
+
+# Etiquetas base para inventario y costos. El modulo agrega sus propias
+# etiquetas de proyecto, entorno, recurso y herramienta de gestion.
+tags = {
+  Application = "orders-crud"
+  Owner       = "team-orders"
+  CostCenter  = "cc-0000"
+  ManagedBy   = "terraform"
+}
